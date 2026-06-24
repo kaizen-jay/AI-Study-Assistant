@@ -10,10 +10,8 @@ import random
 from datetime import datetime
 from json_repair import repair_json
 from sentence_transformers import SentenceTransformer
-
 # Plotly is used for the progress chart — install with: pip install plotly
 import plotly.graph_objects as go
-
 # ==================================================
 # PAGE CONFIG
 # ==================================================
