@@ -12,9 +12,9 @@ from json_repair import repair_json
 from sentence_transformers import SentenceTransformer
 # Plotly is used for the progress chart — install with: pip install plotly
 import plotly.graph_objects as go
-# ==================================================
+
 # PAGE CONFIG
-# ==================================================
+
 
 st.set_page_config(
     page_title="AI Study Assistant",
@@ -22,9 +22,9 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# ==================================================
-# CUSTOM CSS — warm academic aesthetic
-# ==================================================
+
+# CUSTOM CSS
+
 
 st.markdown("""
 <style>
@@ -85,9 +85,9 @@ h1, h2, h3, .stSubheader  { font-family: 'Lora', serif !important; }
 </style>
 """, unsafe_allow_html=True)
 
-# ==================================================
-# STORAGE HELPERS
-# ==================================================
+
+# STORAGE 
+
 
 USERS_FILE    = "users.json"
 PROGRESS_FILE = "progress.json"
@@ -127,9 +127,9 @@ def save_quiz_result(username, score, total, difficulty):
     progress[username] = user_data
     save_json(PROGRESS_FILE, progress)
 
-# ==================================================
+
 # MOTIVATIONAL DIALOG
-# ==================================================
+
 
 MESSAGES = {
     "low":    [
@@ -177,9 +177,9 @@ def show_motivation_popup(score, total, difficulty):
         st.session_state.pop("show_popup", None)
         st.rerun()
 
-# ==================================================
+
 # LOGIN PAGE
-# ==================================================
+
 
 def show_login_page():
     st.markdown("<br><br>", unsafe_allow_html=True)
@@ -221,9 +221,9 @@ def show_login_page():
                         save_json(USERS_FILE, users)
                         st.success("Account created! You can now login. ✅")
 
-# ==================================================
+
 # STUDENT DASHBOARD
-# ==================================================
+
 
 def show_dashboard(username):
     st.title(f"📊 Dashboard — {username}")
@@ -233,7 +233,7 @@ def show_dashboard(username):
         st.info("No quiz attempts yet. Complete a quiz to see your progress here!")
         return
 
-    # ── Summary metrics ──────────────────────────────────────────────────────
+    # Summary metrics 
     total_quizzes = len(records)
     avg_score     = sum(r["score"]      for r in records) / total_quizzes
     avg_pct       = sum(r["percentage"] for r in records) / total_quizzes
@@ -254,7 +254,7 @@ def show_dashboard(username):
 
     st.markdown("<br>", unsafe_allow_html=True)
 
-    # ── Progress graph ────────────────────────────────────────────────────────
+    # Progress graph 
     st.subheader("📈 Progress Over Time")
 
     quiz_nums    = [r["quiz_number"] for r in records]
@@ -326,7 +326,7 @@ def show_dashboard(username):
     st.plotly_chart(fig, use_container_width=True)
     st.caption("🟢 Easy  🟡 Medium  🔴 Hard — dot colours represent quiz difficulty · dashed line = 80% target")
 
-    # ── History table ─────────────────────────────────────────────────────────
+    # History table 
     st.subheader("📋 Quiz History")
     header_cols = st.columns([1, 2, 2, 2, 2, 2])
     for col, h in zip(header_cols, ["#", "Date", "Score", "%", "Difficulty", "Grade"]):
@@ -350,9 +350,9 @@ def show_dashboard(username):
         cols[4].write(r["difficulty"])
         cols[5].write(grade(r["percentage"]))
 
-# ==================================================
+
 # EMBEDDING MODEL
-# ==================================================
+
 
 @st.cache_resource
 def load_model():
@@ -360,9 +360,9 @@ def load_model():
 
 embed_model = load_model()
 
-# ==================================================
+
 # PDF HELPERS
-# ==================================================
+
 
 def extract_text(pdf):
     try:
@@ -400,9 +400,9 @@ def ask_llm(prompt):
     )
     return response["message"]["content"]
 
-# ==================================================
+
 # ANSWER MATCHING
-# ==================================================
+
 
 def strip_prefix(s):
     s = s.strip()
@@ -430,17 +430,17 @@ def answers_match(selected, correct, options):
         return True
     return False
 
-# ==================================================
+
 # GATE: REQUIRE LOGIN
-# ==================================================
+
 
 if not st.session_state.get("logged_in"):
     show_login_page()
     st.stop()
 
-# ==================================================
-# SIDEBAR (authenticated)
-# ==================================================
+
+# SIDEBAR
+
 
 username = st.session_state.username
 
@@ -466,23 +466,23 @@ with st.sidebar:
             del st.session_state[key]
         st.rerun()
 
-# ==================================================
+
 # DASHBOARD MODE
-# ==================================================
+
 
 if mode == "📊 My Dashboard":
     show_dashboard(username)
     st.stop()
 
-# ==================================================
+
 # MAIN APP TITLE
-# ==================================================
+
 
 st.title("📚 AI Study Assistant")
 
-# ==================================================
+
 # PDF UPLOAD
-# ==================================================
+
 
 uploaded = st.file_uploader("Upload PDF", type="pdf")
 
@@ -506,9 +506,9 @@ if uploaded:
             st.session_state.pop("quiz", None)
         st.success("PDF loaded successfully ✅")
 
-# ==================================================
+
 # ASK QUESTIONS
-# ==================================================
+
 
 if mode == "Ask Questions" and "processed" in st.session_state:
     question = st.text_input("Ask a Question")
@@ -519,9 +519,9 @@ if mode == "Ask Questions" and "processed" in st.session_state:
         st.subheader("Answer")
         st.write(answer)
 
-# ==================================================
+
 # SUMMARIZE
-# ==================================================
+
 
 if mode == "Summarize PDF" and "processed" in st.session_state:
     if st.button("Generate Summary"):
@@ -530,9 +530,9 @@ if mode == "Summarize PDF" and "processed" in st.session_state:
         st.subheader("Summary")
         st.write(summary)
 
-# ==================================================
+
 # GENERATE QUIZ
-# ==================================================
+
 
 if mode == "Generate Quiz" and "processed" in st.session_state:
     difficulty    = st.selectbox("Difficulty", ["Easy", "Medium", "Hard"])
@@ -576,9 +576,9 @@ Material:
                 st.error(f"Quiz parsing error: {e}")
                 st.code(response)
 
-# ==================================================
+
 # DISPLAY QUIZ
-# ==================================================
+
 
 if mode == "Generate Quiz" and "quiz" in st.session_state:
     st.subheader("Quiz")
@@ -631,7 +631,7 @@ if mode == "Generate Quiz" and "quiz" in st.session_state:
         st.session_state.popup_total = total
         st.session_state.popup_diff  = difficulty
 
-# Fire motivational dialog (must live outside button block to survive reruns)
+
 if st.session_state.get("show_popup"):
     show_motivation_popup(
         st.session_state.popup_score,
